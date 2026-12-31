@@ -15,16 +15,19 @@ enum GestoApp {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private var statusItem: NSStatusItem?
+    private let state = AppState()
+    private let loginItem = LoginItem()
+    private lazy var settingsWindow = SettingsWindow(state: state, loginItem: loginItem)
+    private var statusMenu: StatusMenu?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        item.button?.image = NSImage(systemSymbolName: "hand.raised", accessibilityDescription: "Gesto")
+        statusMenu = StatusMenu(state: state, loginItem: loginItem) { [weak self] in
+            self?.settingsWindow.show()
+        }
+        state.start()
+    }
 
-        let menu = NSMenu()
-        menu.addItem(withTitle: "Вийти з Gesto", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        item.menu = menu
-
-        statusItem = item
+    func applicationWillTerminate(_ notification: Notification) {
+        state.shutDown()
     }
 }
